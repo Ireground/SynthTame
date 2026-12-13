@@ -1,0 +1,49 @@
+name: Build VST3
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 15
+
+      - name: Configure
+        run: cmake -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --target SynthTame_VST3 --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: SynthTame-VST3-Windows
+          path: build/SynthTame_artefacts/Release/VST3/SynthTame.vst3
+
+      # Publishes this build as the "latest" release so PluginUpdater can find and install it.
+      - name: Publish latest build (for PluginUpdater)
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $bundles = @(Get-ChildItem -Path build -Directory -Recurse -Filter *.vst3 | Where-Object { $_.Parent.Name -eq 'VST3' -and $_.Parent.Parent.Name -eq 'Release' })
+          if ($bundles.Count -eq 0) { Write-Error "No VST3 bundle found"; exit 1 }
+          New-Item -ItemType Directory -Force -Path publish | Out-Null
+          foreach ($b in $bundles) { Copy-Item $b.FullName -Destination publish -Recurse -Force }
+          $zip = "${{ github.event.repository.name }}-VST3.zip"
+          Compress-Archive -Path publish\* -DestinationPath $zip -Force
+          $names = ($bundles | ForEach-Object { $_.Name }) -join '; '
+          $changes = @(git log -15 --date=iso-strict --pretty=format:"%ad | %s")
+          $notes = "Bundles: $names`nCommit: ${{ github.sha }}`nChanges:`n" + ($changes -join "`n")
+          Set-Content -Path release-notes.txt -Value $notes -Encoding utf8
+          try { gh release delete latest --yes --cleanup-tag 2>&1 | Out-Null } catch { }
+          $global:LASTEXITCODE = 0
+          gh release create latest $zip --title "Latest build" --notes-file release-notes.txt --target ${{ github.sha }}
