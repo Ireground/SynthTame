@@ -663,7 +663,7 @@ void RangeSlider::paint (juce::Graphics& g)
     g.setFont (juce::FontOptions (11.0f * s, juce::Font::bold));
     g.setColour (textDim);
     auto lab = getLocalBounds().toFloat().reduced (4.0f * s, 0).removeFromTop (16.0f * s);
-    g.drawText ("RANGE", lab, juce::Justification::centred);
+    g.drawText ("RANGE", getLocalBounds().toFloat().removeFromBottom (12.0f * s).translated (0, 2.0f * s), juce::Justification::centred);
     g.setColour (text);
     g.drawText (hzText (vlo), lab, juce::Justification::centredLeft);
     g.drawText (hzText (vhi), lab, juce::Justification::centredRight);
@@ -1067,7 +1067,7 @@ void SynthTameEditor::resized()
         knobCell (depth, fb.removeFromLeft (S (88)));
         knobCell (sens, fb.removeFromLeft (S (88)));
         fb.removeFromLeft (S (6));
-        range.setBounds (fb.withSizeKeepingCentre (fb.getWidth(), S (40)));
+        range.setBounds (fb.withSizeKeepingCentre (fb.getWidth(), S (52)));
     }
     cp.removeFromLeft (S (12));
 
