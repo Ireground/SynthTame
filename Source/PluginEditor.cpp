@@ -1054,23 +1054,24 @@ void SynthTameEditor::resized()
     knobCell (amount, cp.removeFromLeft (S (100)));
     cp.removeFromLeft (S (12));
 
-    followBox = cp.removeFromLeft (S (380));
+    followBox = cp.removeFromLeft (S (440));
     {
         auto fb = followBox.reduced (S (10), S (8));
-        auto top = fb.removeFromTop (S (28));
-        followBtn.setBounds (top.removeFromLeft (S (96)));
-        top.removeFromLeft (S (6));
-        followListenBtn.setBounds (top.removeFromLeft (S (80)));
-        fb.removeFromTop (S (4));
-        auto kn = fb.removeFromLeft (S (180));
-        knobCell (depth, kn.removeFromLeft (S (90)));
-        knobCell (sens, kn);
+        auto col = fb.removeFromLeft (S (92));
+        const int bh = S (30);
+        auto c2 = col.withSizeKeepingCentre (col.getWidth(), bh * 2 + S (10));
+        followBtn.setBounds (c2.removeFromTop (bh));
+        c2.removeFromTop (S (10));
+        followListenBtn.setBounds (c2.removeFromTop (bh));
         fb.removeFromLeft (S (8));
+        knobCell (depth, fb.removeFromLeft (S (88)));
+        knobCell (sens, fb.removeFromLeft (S (88)));
+        fb.removeFromLeft (S (6));
         range.setBounds (fb.withSizeKeepingCentre (fb.getWidth(), S (40)));
     }
     cp.removeFromLeft (S (12));
 
-    modeBox = cp.removeFromLeft (S (200));
+    modeBox = cp.removeFromLeft (S (186));
     {
         auto mb = modeBox;
         auto top = mb.removeFromTop (mb.getHeight() / 2);
@@ -1086,7 +1087,7 @@ void SynthTameEditor::resized()
     }
     cp.removeFromLeft (S (12));
     auto right = cp;
-    autoGainBtn.setBounds (right.removeFromRight (S (100)).withSizeKeepingCentre (S (100), S (34)));
-    right.removeFromRight (S (8));
+    autoGainBtn.setBounds (right.removeFromRight (S (92)).withSizeKeepingCentre (S (92), S (34)));
+    right.removeFromRight (S (4));
     knobCell (output, right);
 }
